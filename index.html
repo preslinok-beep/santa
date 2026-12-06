@@ -243,20 +243,28 @@
       min-height: 24px;
       color: #444;
     }
-    .confetti {
+     .confetti {
     position: absolute;
-    width: 8px;
-    height: 12px;
-    border-radius: 2px;
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
     pointer-events: none;
     z-index: 6;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
   }
 
-  @keyframes confetti-fall {
-    to {
-      transform: translate(var(--dx), var(--dy)) rotate(720deg);
-      opacity: 0;
-    }
+.winner-pop {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: #d32f2f;
+    color: #fff;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 14px;
+    border: 2px solid #fff;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 7;
   }
   </style>
 </head>
@@ -479,10 +487,11 @@
 
     statusEl.textContent = "Ratas sukasi...";
 
-    setTimeout(() => {
+     setTimeout(() => {
       resultText.textContent = `${giver} dovanoja dovaną ${receiver}`;
       statusEl.textContent = "Atsimink! Niekam nesakyk 😊";
       burstConfetti(index);
+      popName(receiver, index);
     }, 4000);
   });
 
@@ -496,30 +505,61 @@
   });
 
    // Конфетти над именем получателя
-  function burstConfetti(index) {
+     function burstConfetti(index) {
     const label = labelsEl.children[index];
     if (!label) return;
     const wrapper = labelsEl.parentElement;
     const x = parseFloat(label.style.left);
     const y = parseFloat(label.style.top);
-    const colors = ["#ffd54f", "#e53935", "#4caf50", "#fff", "#42a5f5", "#ff7043"];
+    const colors = ["#ffeb3b", "#ff1744", "#00e676", "#ffffff", "#2979ff", "#ff9100", "#e040fb"];
 
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 120; i++) {
       const p = document.createElement("div");
       p.className = "confetti";
       p.style.left = x + "px";
       p.style.top = y + "px";
       p.style.background = colors[i % colors.length];
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 40 + Math.random() * 60;
-      p.style.setProperty("--dx", Math.cos(angle) * dist + "px");
-      p.style.setProperty("--dy", Math.sin(angle) * dist + "px");
-      p.style.animation = `confetti-fall ${1 + Math.random()}s ease-out forwards`;
       wrapper.appendChild(p);
-      setTimeout(() => p.remove(), 2200);
+
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 60 + Math.random() * 120;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;   // чуть вниз, как падающие конфетти
+      const spin = (Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 720);
+
+      p.animate(
+        [
+          { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+          { transform: `translate(${dx}px, ${dy}px) rotate(${spin}deg)`, opacity: 0 }
+        ],
+        { duration: 4500 + Math.random() * 1500, easing: "ease-out", fill: "forwards" }
+      );
+      setTimeout(() => p.remove(), 6500);
     }
   }
+// Имя получателя вылетает из сектора и увеличивается
+  function popName(name, index) {
+    const label = labelsEl.children[index];
+    if (!label) return;
+    const wrapper = labelsEl.parentElement;
 
+    const el = document.createElement("div");
+    el.className = "winner-pop";
+    el.textContent = name;
+    el.style.left = label.style.left;
+    el.style.top = label.style.top;
+    wrapper.appendChild(el);
+
+    el.animate(
+       [
+        { transform: "translate(-50%, -50%) scale(0.6)", fontSize: "16px", opacity: 0 },
+        { transform: "translate(-50%, -50%) scale(1)", fontSize: "18px", opacity: 1, offset: 0.2 },
+        { transform: "translate(-50%, -50%) scale(1.3)", fontSize: "34px", opacity: 0 }
+      ],
+      { duration: 5600, easing: "ease-out", fill: "forwards" }
+    );
+    setTimeout(() => el.remove(), 5800);
+  }
   init();
 </script>
 
