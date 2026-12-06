@@ -5,24 +5,61 @@
   <title>Slaptas Kalėdų Senelis – dovanų ratas</title>
   <style>
     * {
-      box-sizing: border-box; /* чтобы границы не ломали размеры круга */
+      box-sizing: border-box;
     }
 
     body {
       font-family: system-ui, sans-serif;
-      background: #ffffff;
+      background: #0d3b24;
       color: #222;
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 20px;
       gap: 20px;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* Снежинки: отдельный слой позади всего контента */
+    .snow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .flake {
+      position: absolute;
+      line-height: 0;
+      top: -30px;
+      animation-name: fall, sway;
+      animation-timing-function: linear, ease-in-out;
+      animation-iteration-count: infinite, infinite;
+      animation-direction: normal, alternate;
+    }
+
+    @keyframes fall {
+      from { transform: translateY(-30px) rotate(0deg); }
+      to   { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    @keyframes sway {
+      from { margin-left: -10px; }
+      to   { margin-left: 10px; }
     }
 
     h1 {
       margin: 0;
       font-size: 24px;
       text-align: center;
+      color: #fff;
+      position: relative;
+      z-index: 1;
     }
 
     .container {
@@ -30,8 +67,10 @@
       flex-wrap: wrap;
       gap: 24px;
       justify-content: center;
-      max-width: 900px;
+      max-width: 1000px;
       width: 100%;
+      position: relative;
+      z-index: 1;
     }
 
     .panel {
@@ -44,7 +83,7 @@
     }
 
     .panel.right {
-      max-width: 420px;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -62,22 +101,23 @@
       margin-top: 8px;
     }
 
+    /* Контейнер колеса 360x360, центр (180, 180) */
     .wheel-wrapper {
       position: relative;
-      width: 320px;
-      height: 320px;
+      width: 360px;
+      height: 360px;
       margin: 0 auto;
     }
 
+    /* Цветное колесо стоит на месте */
     .wheel {
       position: absolute;
       left: 0;
       top: 0;
-      width: 320px;
-      height: 320px;
+      width: 360px;
+      height: 360px;
       border-radius: 50%;
       border: 4px solid #444;
-      transition: transform 4s ease-out;
       background: conic-gradient(
         hsl(0,80%,60%) 0deg 45deg,
         hsl(40,80%,60%) 45deg 90deg,
@@ -90,39 +130,79 @@
       );
     }
 
+    /* Надписи на секторах: чёрный текст, без фона */
+    .label {
+      position: absolute;
+      width: 80px;
+      margin-left: -40px;
+      margin-top: -10px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #000;
+      background: none;
+      padding: 2px 4px;
+      pointer-events: none;
+    }
+
+    /* Коробка-подарок кружится по радиусу 130 */
+    .pointer-ring {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 360px;
+      height: 360px;
+      transition: transform 4s ease-out;
+      pointer-events: none;
+      z-index: 4;
+    }
+
     .pointer {
       position: absolute;
-      left: 50%;
-      top: -18px;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 18px solid transparent;
-      border-right: 18px solid transparent;
-      border-bottom: 28px solid #f00;
+      left: 158px;   /* центр (180) минус половина ширины (22) */
+      top: 61px;     /* центр коробки на радиусе 97: 180 - 97 - 22 = 61 */
     }
 
+    /* Дед Мороз в центре вместо белого круга */
     .wheel-center {
       position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 120px;
-      height: 120px;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      background: #ffffff;
-      border: 2px solid #555;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 10px;
+      left: 105px;   /* (360 - 150) / 2 */
+      top: 105px;
+      width: 150px;
+      height: 150px;
       z-index: 5;
+      pointer-events: none;
     }
 
-    .wheel-center span {
-      font-size: 20px;
+    .wheel-center svg {
+      width: 150px;
+      height: 150px;
+      display: block;
+    }
+
+    /* Плашка с именем того, кто выбирает */
+    .player-tag {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+      background: #fff;
+      border: 2px solid #555;
+      border-radius: 12px;
+      padding: 2px 10px;
+      font-size: 15px;
       font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Дед Мороз в левом нижнем углу страницы */
+    .santa {
+      position: fixed;
+      left: 10px;
+      bottom: 10px;
+      width: 120px;
+      z-index: 2;
+      pointer-events: none;
     }
 
     button {
@@ -167,6 +247,8 @@
 </head>
 <body>
 
+<div class="snow"></div>
+
 <h1>Slaptas Kalėdų Senelis</h1>
 
 <div class="container">
@@ -185,16 +267,48 @@
 
   <div class="panel right">
     <div class="wheel-wrapper">
-      <div class="pointer"></div>
-      <div class="wheel" id="wheel">
-        <div class="wheel-center">
-          <span id="centerLabel">Pasirink<br>vardą</span>
-        </div>
+      <div class="wheel" id="wheel"></div>
+      <div id="labels"></div>
+      <div class="pointer-ring" id="pointerRing">
+        <svg class="pointer" width="44" height="44" viewBox="0 0 28 28">
+          <!-- коробка -->
+          <rect x="4" y="10" width="20" height="16" rx="2" fill="#d32f2f"/>
+          <!-- крышка -->
+          <rect x="2" y="6" width="24" height="6" rx="1" fill="#e53935"/>
+          <!-- вертикальная лента -->
+          <rect x="12" y="6" width="4" height="20" fill="#ffd54f"/>
+          <!-- горизонтальная лента -->
+          <rect x="2" y="8" width="24" height="2" fill="#ffd54f"/>
+          <!-- бантик -->
+          <circle cx="10" cy="4" r="3" fill="#ffd54f"/>
+          <circle cx="18" cy="4" r="3" fill="#ffd54f"/>
+        </svg>
+      </div>
+      <div class="wheel-center">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <!-- тело -->
+          <ellipse cx="60" cy="100" rx="40" ry="22" fill="#d32f2f"/>
+          <rect x="28" y="96" width="64" height="7" fill="#222"/>
+          <rect x="55" y="94" width="10" height="11" fill="#ffd54f"/>
+          <!-- лицо -->
+          <circle cx="60" cy="56" r="24" fill="#ffe0bd"/>
+          <!-- колпак -->
+          <path d="M36 44 Q60 -8 90 36 Q78 28 60 36 Q42 40 36 44 Z" fill="#d32f2f"/>
+          <circle cx="90" cy="32" r="6" fill="#fff"/>
+          <rect x="34" y="40" width="52" height="8" rx="4" fill="#fff"/>
+          <!-- борода -->
+          <path d="M38 60 Q60 100 82 60 Q78 88 60 90 Q42 88 38 60 Z" fill="#fff"/>
+          <!-- глаза и нос -->
+          <circle cx="51" cy="54" r="2.5" fill="#222"/>
+          <circle cx="69" cy="54" r="2.5" fill="#222"/>
+          <circle cx="60" cy="62" r="4" fill="#e57373"/>
+        </svg>
+        <span class="player-tag" id="centerLabel">Pasirink<br>vardą</span>
       </div>
     </div>
 
     <div>
-      Tu esi – 
+      Tu esi –
       <select id="playerSelect">
         <option value="">— pasirink vardą —</option>
       </select>
@@ -210,120 +324,159 @@
 
 </div>
 
+<svg class="santa" viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="120" rx="42" ry="36" fill="#d32f2f"/>
+  <rect x="30" y="112" width="60" height="8" fill="#222"/>
+  <rect x="55" y="110" width="10" height="12" fill="#ffd54f"/>
+  <circle cx="60" cy="62" r="26" fill="#ffe0bd"/>
+  <path d="M34 50 Q60 -10 92 40 Q80 30 60 40 Q40 46 34 50 Z" fill="#d32f2f"/>
+  <circle cx="92" cy="36" r="7" fill="#fff"/>
+  <rect x="30" y="44" width="60" height="8" rx="4" fill="#fff"/>
+  <path d="M36 66 Q60 110 84 66 Q80 96 60 98 Q40 96 36 66 Z" fill="#fff"/>
+  <circle cx="51" cy="60" r="2.5" fill="#222"/>
+  <circle cx="69" cy="60" r="2.5" fill="#222"/>
+  <circle cx="60" cy="68" r="4" fill="#e57373"/>
+</svg>
+
 <script>
   const participants = [
-    "Adrija","Emilis","Saulius","Lyra",
-    "Einoras","Neda","Kevin","Marius"
+    "Adrija","Lyra","Emilis","Einoras",
+    "Estera","Kevinas","Neda","Marius"
   ];
 
   const receiversByGiver = {
-    "Adrija":"Emilis",
-    "Emilis":"Saulius",
-    "Saulius":"Lyra",
-    "Lyra":"Einoras",
-    "Einoras":"Neda",
-    "Neda":"Kevin",
-    "Kevin":"Marius",
-    "Marius":"Adrija"
+    "Adrija":"Estera",
+    "Estera":"Emilis",
+    "Emilis":"Neda",
+    "Neda":"Lyra",
+    "Lyra":"Kevinas",
+    "Kevinas":"Marius",
+    "Marius":"Einoras",
+    "Einoras":"Adrija"
   };
 
   const namesListEl = document.getElementById("namesList");
   const playerSelect = document.getElementById("playerSelect");
-  const wheel = document.getElementById("wheel");
+  const labelsEl = document.getElementById("labels");
+  const pointerRing = document.getElementById("pointerRing");
   const spinBtn = document.getElementById("spinBtn");
   const resetBtn = document.getElementById("resetBtn");
   const centerLabel = document.getElementById("centerLabel");
   const resultText = document.getElementById("resultText");
   const statusEl = document.getElementById("status");
 
- function init() {
-  // создаём копию массива
-  const shuffled = [...participants];
+  const RADIUS = 140;  // расстояние надписей от центра
+  const CENTER = 180;  // центр колеса 360x360
+  const sectorAngle = 360 / participants.length;
 
-  // перемешиваем Фишером–Йетсом
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  // Случайные снежинки на фоне
+  const snowEl = document.querySelector(".snow");
+  const flakeSVG = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round">
+      <line x1="12" y1="2" x2="12" y2="22"/>
+      <line x1="2" y1="12" x2="22" y2="12"/>
+      <line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/>
+      <line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/>
+      <polyline points="9,2.5 12,5 15,2.5"/>
+      <polyline points="9,21.5 12,19 15,21.5"/>
+      <polyline points="2.5,9 5,12 2.5,15"/>
+      <polyline points="21.5,9 19,12 21.5,15"/>
+    </svg>`;
+
+  for (let i = 0; i < 200; i++) {
+    const flake = document.createElement("div");
+    flake.className = "flake";
+    const size = 8 + Math.random() * 16;
+    flake.style.width = size + "px";
+    flake.style.height = size + "px";
+    flake.style.left = (Math.random() * 100) + "%";
+    flake.style.opacity = (0.4 + Math.random() * 0.6).toFixed(2);
+    flake.style.animationDuration = (8 + Math.random() * 10) + "s, " + (2 + Math.random() * 2) + "s";
+    flake.style.animationDelay = (-Math.random() * 15) + "s, " + (-Math.random() * 2) + "s";
+    flake.innerHTML = flakeSVG;
+    snowEl.appendChild(flake);
   }
 
-  // заполняем список слева
-  shuffled.forEach(name => {
-    const li = document.createElement("li");
-    li.textContent = name;
-    namesListEl.appendChild(li);
-  });
+  function init() {
+    participants.forEach((name, i) => {
+      const li = document.createElement("li");
+      li.textContent = name;
+      namesListEl.appendChild(li);
 
-  // заполняем выпадающий список
-  shuffled.forEach(name => {
-    const opt = document.createElement("option");
-    opt.value = name;
-    opt.textContent = name;
-    playerSelect.appendChild(opt);
-  });
-}
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      playerSelect.appendChild(opt);
 
-  playerSelect.addEventListener("change",()=>{
+      const a = (i + 0.5) * sectorAngle * Math.PI / 180;
+      const x = CENTER + RADIUS * Math.sin(a);
+      const y = CENTER - RADIUS * Math.cos(a);
+      const label = document.createElement("div");
+      label.className = "label";
+      label.textContent = name;
+      label.style.left = x + "px";
+      label.style.top = y + "px";
+      labelsEl.appendChild(label);
+    });
+  }
+
+  function resetPointer() {
+    pointerRing.style.transition = "none";
+    pointerRing.style.transform = "rotate(0deg)";
+    void pointerRing.offsetWidth;
+  }
+
+  playerSelect.addEventListener("change", () => {
     const name = playerSelect.value;
-    resultText.textContent="";
-    // сбрасываем поворот
-    wheel.style.transition="none";
-    wheel.style.transform="rotate(0deg)";
-    void wheel.offsetWidth;
+    resultText.textContent = "";
+    resetPointer();
 
-    if(!name){
-      centerLabel.innerHTML="Pasirink<br>vardą";
-      spinBtn.disabled=true;
-      statusEl.textContent="Pasirink savo vardą.";
+    if (!name) {
+      centerLabel.innerHTML = "Pasirink<br>vardą";
+      spinBtn.disabled = true;
+      statusEl.textContent = "Pasirink savo vardą.";
       return;
     }
 
-    centerLabel.textContent=name;
-    statusEl.textContent="Spausk „Sukti ratą“.";
-    spinBtn.disabled=false;
+    centerLabel.textContent = name;
+    statusEl.textContent = "Spausk „Sukti ratą“.";
+    spinBtn.disabled = false;
   });
 
-  spinBtn.addEventListener("click",()=>{
+  spinBtn.addEventListener("click", () => {
     const giver = playerSelect.value;
-    if(!giver) return;
+    if (!giver) return;
 
     const receiver = receiversByGiver[giver];
-    if(!receiver){
-      statusEl.textContent="Klaida: nėra kam dovanoti.";
+    if (!receiver) {
+      statusEl.textContent = "Klaida: nėra kam dovanoti.";
       return;
     }
 
     const index = participants.indexOf(receiver);
-    const sectorAngle = 360/participants.length;
-    const target = (index+0.5)*sectorAngle;
+    const target = (index + 0.5) * sectorAngle;
 
-    // сброс в 0 без анимации
-    wheel.style.transition="none";
-    wheel.style.transform="rotate(0deg)";
-    void wheel.offsetWidth;
+    resetPointer();
 
-    const finalRot = 360*4 + (90 - target); // чтобы нужный сектор встал к стрелке
+    const finalRot = 360 * 5 + target;
+    pointerRing.style.transition = "transform 4s ease-out";
+    pointerRing.style.transform = `rotate(${finalRot}deg)`;
 
-    wheel.style.transition="transform 4s ease-out";
-    wheel.style.transform=`rotate(${finalRot}deg)`;
+    statusEl.textContent = "Ratas sukasi...";
 
-    statusEl.textContent="Ratas sukasi...";
-
-    setTimeout(()=>{
-      centerLabel.textContent=receiver;
-      resultText.textContent=`${giver} dovanoja dovaną ${receiver}`;
-      statusEl.textContent="Atsimink! Niekam nesakyk 😊";
-    },4000);
+    setTimeout(() => {
+      resultText.textContent = `${giver} dovanoja dovaną ${receiver}`;
+      statusEl.textContent = "Atsimink! Niekam nesakyk 😊";
+    }, 4000);
   });
 
-  resetBtn.addEventListener("click",()=>{
-    playerSelect.value="";
-    centerLabel.innerHTML="Pasirink<br>vardą";
-    resultText.textContent="";
-    statusEl.textContent="";
-    spinBtn.disabled=true;
-    wheel.style.transition="none";
-    wheel.style.transform="rotate(0deg)";
-    void wheel.offsetWidth;
+  resetBtn.addEventListener("click", () => {
+    playerSelect.value = "";
+    centerLabel.innerHTML = "Pasirink<br>vardą";
+    resultText.textContent = "";
+    statusEl.textContent = "";
+    spinBtn.disabled = true;
+    resetPointer();
   });
 
   init();
@@ -331,4 +484,3 @@
 
 </body>
 </html>
-
