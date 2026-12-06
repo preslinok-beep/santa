@@ -243,6 +243,21 @@
       min-height: 24px;
       color: #444;
     }
+    .confetti {
+    position: absolute;
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  @keyframes confetti-fall {
+    to {
+      transform: translate(var(--dx), var(--dy)) rotate(720deg);
+      opacity: 0;
+    }
+  }
   </style>
 </head>
 <body>
@@ -467,6 +482,7 @@
     setTimeout(() => {
       resultText.textContent = `${giver} dovanoja dovaną ${receiver}`;
       statusEl.textContent = "Atsimink! Niekam nesakyk 😊";
+      burstConfetti(index);
     }, 4000);
   });
 
@@ -478,6 +494,31 @@
     spinBtn.disabled = true;
     resetPointer();
   });
+
+   // Конфетти над именем получателя
+  function burstConfetti(index) {
+    const label = labelsEl.children[index];
+    if (!label) return;
+    const wrapper = labelsEl.parentElement;
+    const x = parseFloat(label.style.left);
+    const y = parseFloat(label.style.top);
+    const colors = ["#ffd54f", "#e53935", "#4caf50", "#fff", "#42a5f5", "#ff7043"];
+
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement("div");
+      p.className = "confetti";
+      p.style.left = x + "px";
+      p.style.top = y + "px";
+      p.style.background = colors[i % colors.length];
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 40 + Math.random() * 60;
+      p.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+      p.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+      p.style.animation = `confetti-fall ${1 + Math.random()}s ease-out forwards`;
+      wrapper.appendChild(p);
+      setTimeout(() => p.remove(), 2200);
+    }
+  }
 
   init();
 </script>
