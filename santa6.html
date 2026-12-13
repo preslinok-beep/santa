@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8">
+  <title>Slaptas Kalėdų Senelis – dovanų ratas</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #0d3b24;
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      gap: 20px;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* Снежинки: отдельный слой позади всего контента */
+    .snow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .flake {
+      position: absolute;
+      line-height: 0;
+      top: -30px;
+      animation-name: fall, sway;
+      animation-timing-function: linear, ease-in-out;
+      animation-iteration-count: infinite, infinite;
+      animation-direction: normal, alternate;
+    }
+
+    @keyframes fall {
+      from { transform: translateY(-30px) rotate(0deg); }
+      to   { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    @keyframes sway {
+      from { margin-left: -10px; }
+      to   { margin-left: 10px; }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: center;
+      max-width: 1000px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel {
+      background: #f7f7f7;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 16px;
+      flex: 1;
+      max-width: 300px;
+    }
+
+    .panel.right {
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .names-list ul {
+      padding-left: 18px;
+      margin: 8px 0 0;
+    }
+
+    .small-note {
+      font-size: 12px;
+      color: #666;
+      margin-top: 8px;
+    }
+
+    /* Контейнер колеса 360x360, центр (180, 180) */
+    .wheel-wrapper {
+      position: relative;
+      width: 360px;
+      height: 360px;
+      margin: 0 auto;
+    }
+
+    /* Цветное колесо стоит на месте */
+    .wheel {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      border: 4px solid #444;
+      background: conic-gradient(
+        hsl(0,80%,60%) 0deg 45deg,
+        hsl(40,80%,60%) 45deg 90deg,
+        hsl(80,80%,60%) 90deg 135deg,
+        hsl(120,80%,60%) 135deg 180deg,
+        hsl(160,80%,60%) 180deg 225deg,
+        hsl(200,80%,60%) 225deg 270deg,
+        hsl(260,80%,60%) 270deg 315deg,
+        hsl(320,80%,60%) 315deg 360deg
+      );
+    }
+
+    /* Надписи на секторах: чёрный текст, без фона */
+    .label {
+      position: absolute;
+      width: 80px;
+      margin-left: -40px;
+      margin-top: -10px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #000;
+      background: none;
+      padding: 2px 4px;
+      pointer-events: none;
+    }
+
+    /* Коробка-подарок кружится по радиусу 105 */
+    .pointer-ring {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 360px;
+      height: 360px;
+      transition: transform 4s ease-out;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .pointer {
+      position: absolute;
+      left: 158px;
+      top: 53px;
+    }
+
+    /* Дед Мороз в центре, на 10% больше */
+    .wheel-center {
+      position: absolute;
+      left: 97px;
+      top: 97px;
+      width: 165px;
+      height: 165px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .wheel-center svg {
+      width: 165px;
+      height: 165px;
+      display: block;
+    }
+
+    /* Плашка с именем того, кто выбирает */
+    .player-tag {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+      background: #fff;
+      border: 2px solid #555;
+      border-radius: 12px;
+      padding: 2px 10px;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Дед Мороз в левом нижнем углу страницы */
+    .santa {
+      position: fixed;
+      left: 10px;
+      bottom: 10px;
+      width: 120px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Конфетти */
+    .confetti {
+      position: absolute;
+      width: 12px;
+      height: 16px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 6;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    }
+
+    /* Имя получателя, вылетающее из сектора */
+    .winner-pop {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: #d32f2f;
+      color: #fff;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 14px;
+      border: 2px solid #fff;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      padding: 10px 18px;
+      font-size: 14px;
+      background: #4caf50;
+      color: white;
+    }
+
+    button.secondary {
+      background: #ccc;
+      color: #000;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #aaa;
+      font-size: 14px;
+    }
+
+    .result {
+      font-weight: 700;
+      font-size: 18px;
+      min-height: 20px;
+    }
+
+    .status {
+      font-size: 17px;
+      min-height: 24px;
+      color: #444;
+    }
+
+    /* Телефон: колесо сверху, список участников под ним */
+    @media (max-width: 700px) {
+      body {
+        padding: 12px;
+      }
+
+      .container {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .panel,
+      .panel.right {
+        order: 0;
+        width: 100%;
+        max-width: 420px;
+      }
+
+      .panel.right {
+        order: -1;
+      }
+
+      .wheel-wrapper {
+        zoom: 0.9;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="snow"></div>
+
+<h1>Slaptas Kalėdų Senelis</h1>
+
+<div class="container">
+
+  <div class="panel">
+    <strong>Dalyviai:</strong>
+    <div class="names-list">
+      <ul id="namesList"></ul>
+    </div>
+    <div class="small-note">
+      1. Pasirink savo vardą.<br>
+      2. Spausk „Sukti ratą“.<br>
+      3. Sužinok, kam dovanoji 😊
+    </div>
+
+    <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;">
+      <button class="secondary" id="musicBtn">🎵 Muzika: išjungta</button>
+      <label>Garsas <input type="range" id="volume" min="0" max="1" step="0.05" value="0.15"></label>
+      <label>Tempas <input type="range" id="tempo" min="0.5" max="2" step="0.1" value="1.4"></label>
+    </div>
+  </div>
+
+  <div class="panel right">
+    <div class="wheel-wrapper">
+      <div class="wheel" id="wheel"></div>
+      <div id="labels"></div>
+      <div class="pointer-ring" id="pointerRing">
+        <svg class="pointer" width="44" height="44" viewBox="0 0 28 28">
+          <rect x="4" y="10" width="20" height="16" rx="2" fill="#d32f2f"/>
+          <rect x="2" y="6" width="24" height="6" rx="1" fill="#e53935"/>
+          <rect x="12" y="6" width="4" height="20" fill="#ffd54f"/>
+          <rect x="2" y="8" width="24" height="2" fill="#ffd54f"/>
+          <circle cx="10" cy="4" r="3" fill="#ffd54f"/>
+          <circle cx="18" cy="4" r="3" fill="#ffd54f"/>
+        </svg>
+      </div>
+      <div class="wheel-center">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="100" rx="40" ry="22" fill="#d32f2f"/>
+          <rect x="28" y="96" width="64" height="7" fill="#222"/>
+          <rect x="55" y="94" width="10" height="11" fill="#ffd54f"/>
+          <circle cx="60" cy="56" r="24" fill="#ffe0bd"/>
+          <path d="M36 44 Q60 -8 90 36 Q78 28 60 36 Q42 40 36 44 Z" fill="#d32f2f"/>
+          <circle cx="90" cy="32" r="6" fill="#fff"/>
+          <rect x="34" y="40" width="52" height="8" rx="4" fill="#fff"/>
+          <path d="M38 60 Q60 100 82 60 Q78 88 60 90 Q42 88 38 60 Z" fill="#fff"/>
+          <circle cx="51" cy="54" r="2.5" fill="#222"/>
+          <circle cx="69" cy="54" r="2.5" fill="#222"/>
+          <circle cx="60" cy="62" r="4" fill="#e57373"/>
+        </svg>
+        <span class="player-tag" id="centerLabel">Pasirink<br>vardą</span>
+      </div>
+    </div>
+
+    <div>
+      Tu esi –
+      <select id="playerSelect">
+        <option value="">— pasirink vardą —</option>
+      </select>
+    </div>
+
+    <div class="result" id="resultText"></div>
+
+    <button id="spinBtn" disabled>Sukti ratą</button>
+    <button class="secondary" id="resetBtn">Iš naujo</button>
+
+    <div class="status" id="status"></div>
+  </div>
+
+</div>
+
+<svg class="santa" viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="120" rx="42" ry="36" fill="#d32f2f"/>
+  <rect x="30" y="112" width="60" height="8" fill="#222"/>
+  <rect x="55" y="110" width="10" height="12" fill="#ffd54f"/>
+  <circle cx="60" cy="62" r="26" fill="#ffe0bd"/>
+  <path d="M34 50 Q60 -10 92 40 Q80 30 60 40 Q40 46 34 50 Z" fill="#d32f2f"/>
+  <circle cx="92" cy="36" r="7" fill="#fff"/>
+  <rect x="30" y="44" width="60" height="8" rx="4" fill="#fff"/>
+  <path d="M36 66 Q60 110 84 66 Q80 96 60 98 Q40 96 36 66 Z" fill="#fff"/>
+  <circle cx="51" cy="60" r="2.5" fill="#222"/>
+  <circle cx="69" cy="60" r="2.5" fill="#222"/>
+  <circle cx="60" cy="68" r="4" fill="#e57373"/>
+</svg>
+
+<script>
+  const participants = [
+    "Elvis","Marija","Gediminas",
+    "Agne","Marius","Raminta"
+  ];
+
+  const receiversByGiver = {
+    "Elvis":"Raminta",
+    "Raminta":"Gediminas",
+    "Gediminas":"Marija",
+    "Marija":"Marius",
+    "Marius":"Agne",
+    "Agne":"Elvis"
+  };
+
+  const namesListEl = document.getElementById("namesList");
+  const playerSelect = document.getElementById("playerSelect");
+  const labelsEl = document.getElementById("labels");
+  const pointerRing = document.getElementById("pointerRing");
+  const spinBtn = document.getElementById("spinBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const centerLabel = document.getElementById("centerLabel");
+  const resultText = document.getElementById("resultText");
+  const statusEl = document.getElementById("status");
+  const musicBtn = document.getElementById("musicBtn");
+  const volumeEl = document.getElementById("volume");
+  const tempoEl = document.getElementById("tempo");
+
+  const RADIUS = 130;
+  const CENTER = 180;
+  const sectorAngle = 360 / participants.length;
+
+  // ---------- Снежинки ----------
+  const snowEl = document.querySelector(".snow");
+  const flakeSVG = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round">
+      <line x1="12" y1="2" x2="12" y2="22"/>
+      <line x1="2" y1="12" x2="22" y2="12"/>
+      <line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/>
+      <line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/>
+      <polyline points="9,2.5 12,5 15,2.5"/>
+      <polyline points="9,21.5 12,19 15,21.5"/>
+      <polyline points="2.5,9 5,12 2.5,15"/>
+      <polyline points="21.5,9 19,12 21.5,15"/>
+    </svg>`;
+
+  for (let i = 0; i < 150; i++) {
+    const flake = document.createElement("div");
+    flake.className = "flake";
+    const size = 8 + Math.random() * 16;
+    flake.style.width = size + "px";
+    flake.style.height = size + "px";
+    flake.style.left = (Math.random() * 100) + "%";
+    flake.style.opacity = (0.4 + Math.random() * 0.6).toFixed(2);
+    flake.style.animationDuration = (8 + Math.random() * 10) + "s, " + (2 + Math.random() * 2) + "s";
+    flake.style.animationDelay = (-Math.random() * 15) + "s, " + (-Math.random() * 2) + "s";
+    flake.innerHTML = flakeSVG;
+    snowEl.appendChild(flake);
+  }
+
+  // ---------- Музыка ----------
+  const BASE_BEAT = 0.4;
+  const NOTE = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00 };
+  const melody = [
+    ["E4",1],["E4",1],["E4",2], ["E4",1],["E4",1],["E4",2],
+    ["E4",1],["G4",1],["C4",1.5],["D4",0.5],["E4",2],
+    ["F4",1],["F4",1],["F4",1],["F4",1],
+    ["F4",1],["E4",1],["E4",1],["E4",1],["E4",1],["D4",1],["D4",1],["E4",1],["D4",2],["G4",2]
+  ];
+  function beatSec() { return BASE_BEAT / Number(tempoEl.value); }
+  function loopLength() { return melody.reduce((s, [, b]) => s + b * beatSec(), 0); }
+
+  let musicTimer = null;
+  let musicOn = false;
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playNote(freq, start, dur) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const vol = Math.max(0.0001, Number(volumeEl.value));
+    osc.type = "triangle";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur * 0.9);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + dur);
+  }
+
+  function playLoop() {
+    const beat = beatSec();
+    let t = audioCtx.currentTime + 0.05;
+    melody.forEach(([note, beats]) => {
+      playNote(NOTE[note], t, beats * beat);
+      t += beats * beat;
+    });
+    musicTimer = setTimeout(playLoop, loopLength() * 1000 - 100);
+  }
+
+  function startMusic() {
+    if (musicOn) return;
+    audioCtx.resume();
+    musicOn = true;
+    musicBtn.textContent = "🎵 Muzika: įjungta";
+    playLoop();
+  }
+
+  function stopMusic() {
+    musicOn = false;
+    clearTimeout(musicTimer);
+    audioCtx.suspend();
+    musicBtn.textContent = "🎵 Muzika: išjungta";
+  }
+
+  musicBtn.addEventListener("click", () => {
+    if (musicOn) stopMusic();
+    else startMusic();
+  });
+
+  function unlockOnFirstTouch(e) {
+    if (e.target === musicBtn) return;
+    startMusic();
+    document.removeEventListener("pointerdown", unlockOnFirstTouch);
+    document.removeEventListener("keydown", unlockOnFirstTouch);
+  }
+
+  if (audioCtx.state === "running") {
+    startMusic();
+  } else {
+    document.addEventListener("pointerdown", unlockOnFirstTouch);
+    document.addEventListener("keydown", unlockOnFirstTouch);
+  }
+
+  // ---------- Звук салюта ----------
+  const sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playCrackle(start, dur, vol) {
+    const len = Math.floor(sfxCtx.sampleRate * dur);
+    const buf = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    }
+    const src = sfxCtx.createBufferSource();
+    src.buffer = buf;
+    const g = sfxCtx.createGain();
+    g.gain.value = vol;
+    src.connect(g);
+    g.connect(sfxCtx.destination);
+    src.start(start);
+  }
+
+  function playPop() {
+    sfxCtx.resume();
+    const t = sfxCtx.currentTime;
+
+    // Свист взлёта
+    const whistle = sfxCtx.createOscillator();
+    const wGain = sfxCtx.createGain();
+    whistle.type = "sine";
+    whistle.frequency.setValueAtTime(400, t);
+    whistle.frequency.exponentialRampToValueAtTime(1800, t + 0.6);
+    wGain.gain.setValueAtTime(0.15, t);
+    wGain.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+    whistle.connect(wGain);
+    wGain.connect(sfxCtx.destination);
+    whistle.start(t);
+    whistle.stop(t + 0.7);
+
+    // Взрыв
+    const boomAt = t + 0.6;
+    const boom = sfxCtx.createOscillator();
+    const bGain = sfxCtx.createGain();
+    boom.type = "sine";
+    boom.frequency.setValueAtTime(120, boomAt);
+    boom.frequency.exponentialRampToValueAtTime(30, boomAt + 0.6);
+    bGain.gain.setValueAtTime(0.6, boomAt);
+    bGain.gain.exponentialRampToValueAtTime(0.001, boomAt + 0.9);
+    boom.connect(bGain);
+    bGain.connect(sfxCtx.destination);
+    boom.start(boomAt);
+    boom.stop(boomAt + 1);
+    playCrackle(boomAt, 0.4, 0.5);
+
+    // Длинный треск искр
+    for (let i = 0; i < 24; i++) {
+      playCrackle(boomAt + 0.1 + Math.random() * 3.5, 0.25, 0.12);
+    }
+  }
+
+  // ---------- Конфетти и имя получателя ----------
+  function burstConfetti(index) {
+    const label = labelsEl.children[index];
+    if (!label) return;
+    const wrapper = labelsEl.parentElement;
+    const x = parseFloat(label.style.left);
+    const y = parseFloat(label.style.top);
+    const colors = ["#ffeb3b", "#ff1744", "#00e676", "#ffffff", "#2979ff", "#ff9100", "#e040fb"];
+
+    for (let i = 0; i < 120; i++) {
+      const p = document.createElement("div");
+      p.className = "confetti";
+      p.style.left = x + "px";
+      p.style.top = y + "px";
+      p.style.background = colors[i % colors.length];
+      wrapper.appendChild(p);
+
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 60 + Math.random() * 120;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+      const spin = (Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 720);
+
+      p.animate(
+        [
+          { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+          { transform: `translate(${dx}px, ${dy}px) rotate(${spin}deg)`, opacity: 0 }
+        ],
+        { duration: 4500 + Math.random() * 1500, easing: "ease-out", fill: "forwards" }
+      );
+      setTimeout(() => p.remove(), 6500);
+    }
+  }
+
+  function popName(name, index) {
+    const label = labelsEl.children[index];
+    if (!label) return;
+    const wrapper = labelsEl.parentElement;
+
+    const el = document.createElement("div");
+    el.className = "winner-pop";
+    el.textContent = name;
+    el.style.left = label.style.left;
+    el.style.top = label.style.top;
+    wrapper.appendChild(el);
+
+    el.animate(
+      [
+        { transform: "translate(-50%, -50%) scale(0.6)", fontSize: "16px", opacity: 0 },
+        { transform: "translate(-50%, -50%) scale(1)", fontSize: "18px", opacity: 1, offset: 0.2 },
+        { transform: "translate(-50%, -50%) scale(1.3)", fontSize: "34px", opacity: 1, offset: 0.75 },
+        { transform: "translate(-50%, -50%) scale(1.4)", fontSize: "36px", opacity: 0 }
+      ],
+      { duration: 5600, easing: "ease-out", fill: "forwards" }
+    );
+    setTimeout(() => el.remove(), 5800);
+  }
+
+  // ---------- Колесо и участники ----------
+  function init() {
+    participants.forEach((name, i) => {
+      const li = document.createElement("li");
+      li.textContent = name;
+      namesListEl.appendChild(li);
+
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      playerSelect.appendChild(opt);
+
+      const a = (i + 0.5) * sectorAngle * Math.PI / 180;
+      const x = CENTER + RADIUS * Math.sin(a);
+      const y = CENTER - RADIUS * Math.cos(a);
+      const label = document.createElement("div");
+      label.className = "label";
+      label.textContent = name;
+      label.style.left = x + "px";
+      label.style.top = y + "px";
+      labelsEl.appendChild(label);
+    });
+  }
+
+  function resetPointer() {
+    pointerRing.style.transition = "none";
+    pointerRing.style.transform = "rotate(0deg)";
+    void pointerRing.offsetWidth;
+  }
+
+  playerSelect.addEventListener("change", () => {
+    const name = playerSelect.value;
+    resultText.textContent = "";
+    resetPointer();
+
+    if (!name) {
+      centerLabel.innerHTML = "Pasirink<br>vardą";
+      spinBtn.disabled = true;
+      statusEl.textContent = "Pasirink savo vardą.";
+      return;
+    }
+
+    centerLabel.textContent = name;
+    statusEl.textContent = "Spausk „Sukti ratą“.";
+    spinBtn.disabled = false;
+  });
+
+  spinBtn.addEventListener("click", () => {
+    const giver = playerSelect.value;
+    if (!giver) return;
+
+    const receiver = receiversByGiver[giver];
+    if (!receiver) {
+      statusEl.textContent = "Klaida: nėra kam dovanoti.";
+      return;
+    }
+
+    const index = participants.indexOf(receiver);
+    const target = (index + 0.5) * sectorAngle;
+
+    resetPointer();
+
+    const finalRot = 360 * 5 + target;
+    pointerRing.style.transition = "transform 4s ease-out";
+    pointerRing.style.transform = `rotate(${finalRot}deg)`;
+
+    statusEl.textContent = "Ratas sukasi...";
+
+    setTimeout(() => {
+      resultText.textContent = `${giver} dovanoja dovaną ${receiver}`;
+      statusEl.textContent = "Atsimink! Niekam nesakyk 😊";
+      burstConfetti(index);
+      popName(receiver, index);
+      playPop();
+    }, 4000);
+  });
+
+  resetBtn.addEventListener("click", () => {
+    playerSelect.value = "";
+    centerLabel.innerHTML = "Pasirink<br>vardą";
+    resultText.textContent = "";
+    statusEl.textContent = "";
+    spinBtn.disabled = true;
+    resetPointer();
+  });
+
+  init();
+</script>
+
+</body>
+</html>
